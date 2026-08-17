@@ -1,0 +1,11 @@
+# 构建产物与缓存 —— 随时可以重新生成，不进版本库
+build/
+.gradle/
+
+# 本机专用路径，换台电脑就不一样
+local.properties
+
+# 编辑器
+.idea/
+*.iml
+.DS_Store

@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0E1116"
+    android:fitsSystemWindows="true">
+
+    <!-- 结果卡片 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#161B22"
+        android:padding="10dp"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvMeasured"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="#E6EDF3"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvFraction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="等待测量"
+                android:textColor="#9AA7B4"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="end">
+
+            <TextView
+                android:id="@+id/tvDeviation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="#9AA7B4"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvVerdict"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="#9AA7B4"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.fe2time.shutter.WaveformView
+        android:id="@+id/wave"
+        android:layout_width="match_parent"
+        android:layout_height="210dp" />
+
+    <TextView
+        android:id="@+id/tvCursorInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#12161D"
+        android:padding="6dp"
+        android:text="双击波形=全览 · 双指缩放 · 拖 A/B 游标手动打点"
+        android:textColor="#7A8899"
+        android:textSize="11sp" />
+
+    <!-- 电平 / 状态 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:paddingTop="6dp">
+
+        <ProgressBar
+            android:id="@+id/pbLevel"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:max="1000" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="初始化中…"
+            android:textColor="#7A8899"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16dp">
+
+            <!-- 测量设置 -->
+            <LinearLayout style="@style/Card">
+
+                <TextView style="@style/SectionTitle" android:text="测量设置" />
+
+                <TextView style="@style/ParamLabel" android:text="快门档位(表盘所指)" />
+                <Spinner
+                    android:id="@+id/spNominal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView style="@style/ParamLabel" android:text="取点方式" />
+                <Spinner
+                    android:id="@+id/spPair"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView style="@style/ParamLabel" android:text="录制窗口长度" />
+                <Spinner
+                    android:id="@+id/spWindow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <CheckBox
+                        android:id="@+id/cbAutoArm"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="连测"
+                        android:textColor="#9AA7B4"
+                        android:textSize="12sp" />
+
+                    <CheckBox
+                        android:id="@+id/cbTheoretical"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="用理论值 2ⁿ"
+                        android:textColor="#9AA7B4"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView android:id="@+id/tvThreshold" style="@style/ParamLabel" android:text="触发门限" />
+                <SeekBar
+                    android:id="@+id/sbThreshold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="1000" />
+            </LinearLayout>
+
+            <!-- 音频设置 -->
+            <LinearLayout style="@style/Card">
+
+                <TextView style="@style/SectionTitle" android:text="音频输入" />
+
+                <TextView style="@style/ParamLabel" android:text="音源(必须避开语音降噪)" />
+                <Spinner
+                    android:id="@+id/spSource"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView style="@style/ParamLabel" android:text="采样率(越高时间分辨率越好)" />
+                <Spinner
+                    android:id="@+id/spRate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- 检测参数 -->
+            <LinearLayout style="@style/Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        style="@style/SectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="检测参数" />
+
+                    <Button
+                        android:id="@+id/btnAdvanced"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="6dp"
+                        android:text="展开"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/boxAdvanced"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView android:id="@+id/tvHp" style="@style/ParamLabel" android:text="高通" />
+                    <SeekBar android:id="@+id/sbHp" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000" />
+
+                    <TextView android:id="@+id/tvRelease" style="@style/ParamLabel" android:text="包络释放" />
+                    <SeekBar android:id="@+id/sbRelease" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000" />
+
+                    <TextView android:id="@+id/tvRise" style="@style/ParamLabel" android:text="起振倍数" />
+                    <SeekBar android:id="@+id/sbRise" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000" />
+
+                    <TextView android:id="@+id/tvMinSep" style="@style/ParamLabel" android:text="最小间隔" />
+                    <SeekBar android:id="@+id/sbMinSep" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000" />
+
+                    <TextView android:id="@+id/tvRelThresh" style="@style/ParamLabel" android:text="相对门限" />
+                    <SeekBar android:id="@+id/sbRelThresh" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="1000" />
+
+                    <Button
+                        android:id="@+id/btnResetParams"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="恢复默认参数"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 自检 -->
+            <LinearLayout style="@style/Card">
+
+                <TextView style="@style/SectionTitle" android:text="链路自检" />
+
+                <TextView
+                    style="@style/ParamLabel"
+                    android:text="用扬声器放两声间隔已知的咔哒，让 App 自己测一遍。测不准说明是参数/手机问题，不是相机问题。" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Spinner
+                        android:id="@+id/spSelfGap"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content" />
+
+                    <Button
+                        android:id="@+id/btnSelfTest"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="运行自检"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 记录 -->
+            <LinearLayout style="@style/Card">
+
+                <TextView style="@style/SectionTitle" android:text="测量记录" />
+
+                <TextView
+                    android:id="@+id/tvHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text=""
+                    android:textColor="#C3CDD8"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnUndo"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="撤销"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnExport"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="导出CSV"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnClear"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="清空"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="10dp"
+                android:textColor="#5A6673"
+                android:textSize="11sp"
+                android:text="用法：手机麦克风贴近机身镜头口(取下镜头效果最好)，安静环境，B门/长速先试 1s 校验。1s~1/250 可信；1/500 以上两帘间隔太短，请手动拖游标读波形，结果仅供参考。" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 底部操作条 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#161B22"
+        android:padding="6dp">
+
+        <Button
+            android:id="@+id/btnArm"
+            android:layout_width="0dp"
+            android:layout_weight="1.4"
+            android:layout_height="wrap_content"
+            android:text="布防"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnSnap"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="吸附"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnFit"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="全览"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="记录"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>
