@@ -69,12 +69,50 @@
         android:layout_width="match_parent"
         android:layout_height="210dp" />
 
+    <!-- 波形缩放条 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#12161D"
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp"
+        android:paddingTop="4dp">
+
+        <Button
+            android:id="@+id/btnZoomOut"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="－ 缩小"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnZoomIn"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="＋ 放大"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnFit"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="全览"
+            android:textSize="13sp" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/tvCursorInfo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#12161D"
-        android:padding="6dp"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="6dp"
         android:text="双击波形=全览 · 双指缩放 · 拖 A/B 游标手动打点"
         android:textColor="#7A8899"
         android:textSize="11sp" />
@@ -117,6 +155,42 @@
             android:orientation="vertical"
             android:paddingBottom="16dp">
 
+            <!-- 使用步骤 -->
+            <LinearLayout style="@style/Card">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        style="@style/SectionTitle"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="使用步骤" />
+
+                    <Button
+                        android:id="@+id/btnSteps"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="6dp"
+                        android:text="收起"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvSteps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:lineSpacingExtra="3dp"
+                    android:text="@string/usage_steps"
+                    android:textColor="#C3CDD8"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
             <!-- 测量设置 -->
             <LinearLayout style="@style/Card">
 
@@ -129,10 +203,28 @@
                     android:layout_height="wrap_content" />
 
                 <TextView style="@style/ParamLabel" android:text="取点方式" />
-                <Spinner
-                    android:id="@+id/spPair"
+
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <Spinner
+                        android:id="@+id/spPair"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content" />
+
+                    <Button
+                        android:id="@+id/btnAutoPlace"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="0dp"
+                        android:padding="8dp"
+                        android:text="放置"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView style="@style/ParamLabel" android:text="录制窗口长度" />
                 <Spinner
@@ -183,7 +275,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <TextView style="@style/ParamLabel" android:text="采样率(越高时间分辨率越好)" />
+                <TextView style="@style/ParamLabel" android:text="采样率(默认取本机最高)" />
                 <Spinner
                     android:id="@+id/spRate"
                     android:layout_width="match_parent"
@@ -327,7 +419,7 @@
                 android:paddingTop="10dp"
                 android:textColor="#5A6673"
                 android:textSize="11sp"
-                android:text="用法：手机麦克风贴近机身镜头口(取下镜头效果最好)，安静环境，B门/长速先试 1s 校验。1s~1/250 可信；1/500 以上两帘间隔太短，请手动拖游标读波形，结果仅供参考。" />
+                android:text="@string/bottom_hint" />
         </LinearLayout>
     </ScrollView>
 
@@ -342,9 +434,9 @@
         <Button
             android:id="@+id/btnArm"
             android:layout_width="0dp"
-            android:layout_weight="1.4"
+            android:layout_weight="1.6"
             android:layout_height="wrap_content"
-            android:text="布防"
+            android:text="开始"
             android:textStyle="bold" />
 
         <Button
@@ -353,14 +445,6 @@
             android:layout_weight="1"
             android:layout_height="wrap_content"
             android:text="吸附"
-            android:textSize="12sp" />
-
-        <Button
-            android:id="@+id/btnFit"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="全览"
             android:textSize="12sp" />
 
         <Button

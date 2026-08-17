@@ -145,13 +145,23 @@ object ShutterAnalyzer {
         return arr[idx]
     }
 
-    /** 配对策略 */
-    enum class PairMode { FIRST_TWO, FIRST_LAST, TWO_LOUDEST, MANUAL }
+    /**
+     * 配对策略。
+     *
+     * 金属机械快门单反的典型声学特征是 4 个峰:
+     *   ① 快门按下(释放/反光镜抬起)  ② 前帘打开  ③ 后帘关闭  ④ 帘幕复位(反光镜落下)
+     * 曝光时间是 ②→③, 所以 SECOND_THIRD 是默认策略。
+     */
+    enum class PairMode { SECOND_THIRD, FIRST_TWO, FIRST_LAST, TWO_LOUDEST, MANUAL }
 
     /** 按策略挑出两个起振点索引, 返回 null 表示挑不出 */
     fun pick(onsets: List<Onset>, mode: PairMode): Pair<Int, Int>? {
         if (onsets.size < 2) return null
         return when (mode) {
+            // 峰不够 3 个时退回前两声, 总比什么都不给强
+            PairMode.SECOND_THIRD ->
+                if (onsets.size >= 3) onsets[1].index to onsets[2].index
+                else onsets[0].index to onsets[1].index
             PairMode.FIRST_TWO -> onsets[0].index to onsets[1].index
             PairMode.FIRST_LAST -> onsets.first().index to onsets.last().index
             PairMode.TWO_LOUDEST -> {

@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
     private var measured = Double.NaN
 
     private var nominalIdx = 0
-    private var pairMode = ShutterAnalyzer.PairMode.FIRST_TWO
+    private var pairMode = ShutterAnalyzer.PairMode.SECOND_THIRD
     private var useTheoretical = false
     private var currentSource = AudioEngine.SOURCES[0].second
     private var currentRate = 48000
@@ -78,7 +78,14 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
 
     private val windowLabels = listOf("自动(按档位)", "0.3 s", "1 s", "3 s", "10 s")
     private val windowValues = doubleArrayOf(Double.NaN, 0.3, 1.0, 3.0, 10.0)
-    private val pairLabels = listOf("前两声 (推荐)", "第一声 → 最后一声", "最响的两声", "手动 (只用游标)")
+    // 顺序必须和 ShutterAnalyzer.PairMode 的枚举顺序一致
+    private val pairLabels = listOf(
+        "第②峰 → 第③峰 (金属机械快门，推荐)",
+        "第①峰 → 第②峰",
+        "第①峰 → 最后一峰",
+        "最响的两峰",
+        "手动 (只用游标)"
+    )
     private val selfGapLabels = listOf("100 ms", "10 ms", "4 ms", "2 ms", "1 ms", "0.5 ms")
     private val selfGapValues = doubleArrayOf(100.0, 10.0, 4.0, 2.0, 1.0, 0.5)
 
@@ -114,13 +121,9 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
         setupSeekBars()
         setupButtons()
 
-        wave.onCursorMoved = { _, _ ->
-            if (pairMode != ShutterAnalyzer.PairMode.MANUAL) {
-                pairMode = ShutterAnalyzer.PairMode.MANUAL
-                spPair.setSelection(3)
-            }
-            updateResult()
-        }
+        // 拖游标不再强制切到「手动」——取点方式是一个设置, 不是一个状态。
+        // 手动拖完还想回到自动取点, 点「放置」就行。
+        wave.onCursorMoved = { _, _ -> updateResult() }
 
         refreshHistory()
         booting = false
@@ -149,7 +152,7 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
         bindSpinner(spNominal, Nominal.labels, 0) { nominalIdx = it; updateResult() }
         bindSpinner(spPair, pairLabels, 0) {
             pairMode = ShutterAnalyzer.PairMode.values()[it]
-            applyPairMode()
+            applyPairMode(refit = false)
         }
         bindSpinner(spWindow, windowLabels, 0) { }
         bindSpinner(spSelfGap, selfGapLabels, 0) { }
@@ -241,8 +244,39 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
         }
 
         findViewById<Button>(R.id.btnFit).setOnClickListener { wave.fitAll() }
-        findViewById<Button>(R.id.btnSnap).setOnClickListener { wave.snapCursors(); updateResult() }
+        findViewById<Button>(R.id.btnZoomIn).setOnClickListener { wave.zoomBy(2f) }
+        findViewById<Button>(R.id.btnZoomOut).setOnClickListener { wave.zoomBy(0.5f) }
         findViewById<Button>(R.id.btnSave).setOnClickListener { saveMeasurement() }
+
+        findViewById<Button>(R.id.btnSnap).setOnClickListener {
+            when (wave.snapCursors()) {
+                -1 -> toast("没有检测到瞬态，试试调低「相对门限」或「起振倍数」")
+                0 -> toast("两个游标已经在瞬态上了")
+                else -> {}
+            }
+            updateResult()
+        }
+
+        findViewById<Button>(R.id.btnAutoPlace).setOnClickListener {
+            val a = lastAnalysis
+            when {
+                a == null -> toast("还没有波形")
+                pairMode == ShutterAnalyzer.PairMode.MANUAL -> toast("当前是手动模式，先在上面选一种取点方式")
+                else -> {
+                    val p = ShutterAnalyzer.pick(a.onsets, pairMode)
+                    if (p == null) toast("只检出 ${a.onsets.size} 个峰，不够按这个方式取点")
+                    else { wave.setCursors(p.first, p.second); updateResult() }
+                }
+            }
+        }
+
+        val steps = findViewById<TextView>(R.id.tvSteps)
+        val btnSteps = findViewById<Button>(R.id.btnSteps)
+        btnSteps.setOnClickListener {
+            val show = steps.visibility != View.VISIBLE
+            steps.visibility = if (show) View.VISIBLE else View.GONE
+            btnSteps.text = if (show) "收起" else "展开"
+        }
 
         val box = findViewById<LinearLayout>(R.id.boxAdvanced)
         val btnAdv = findViewById<Button>(R.id.btnAdvanced)
@@ -293,9 +327,8 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
         if (reprobe) {
             val rates = AudioEngine.probeRates(currentSource)
             availableRates = if (rates.isEmpty()) listOf(48000) else rates
-            val preferred = availableRates.firstOrNull { it == 96000 }
-                ?: availableRates.firstOrNull { it == 48000 }
-                ?: availableRates.first()
+            // 默认取本机能开起来的最高采样率
+            val preferred = availableRates.maxOrNull() ?: 48000
             currentRate = preferred
             val labels = availableRates.map { "$it Hz" }
             val prev = booting
@@ -348,7 +381,7 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
         runOnUiThread {
             pbLevel.progress = (((peakDb + 90f) / 90f) * 1000).toInt().coerceIn(0, 1000)
             if (engine.armed || capturing) {
-                btnArm.text = if (capturing) "录制中…" else "已布防 · 按快门"
+                btnArm.text = if (capturing) "录制中…" else "等待快门声…"
             }
         }
     }
@@ -371,8 +404,8 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
     private fun updateArmUi() {
         btnArm.text = when {
             !engineRunning -> "启动麦克风"
-            engine.armed -> "已布防 · 按快门"
-            else -> "布防"
+            engine.armed -> "等待快门声…"
+            else -> "开始"
         }
     }
 
@@ -391,14 +424,14 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
         val a = ShutterAnalyzer.analyze(raw, currentRate, params)
         lastAnalysis = a
         wave.setAnalysis(a, lastPre)
-        applyPairMode()
+        applyPairMode(refit = true)
     }
 
-    private fun applyPairMode() {
+    private fun applyPairMode(refit: Boolean) {
         val a = lastAnalysis
         if (a != null && pairMode != ShutterAnalyzer.PairMode.MANUAL) {
             ShutterAnalyzer.pick(a.onsets, pairMode)?.let { wave.setCursors(it.first, it.second) }
-            wave.fitToOnsets()
+            if (refit) wave.fitToOnsets()
         }
         updateResult()
     }
@@ -432,7 +465,7 @@ class MainActivity : AppCompatActivity(), AudioEngine.Listener {
             val err = (dt - expect) / expect * 100
             "  ‖ 自检: 期望 ${Nominal.fmtTime(expect)}, 误差 ${String.format("%+.1f%%", err)}"
         } else ""
-        tvCursorInfo.text = "检出 ${a.onsets.size} 个瞬态 · A=${relT(wave.cursorA)} B=${relT(wave.cursorB)} · Δ=${Nominal.fmtTime(dt)}$extra"
+        tvCursorInfo.text = "检出 ${a.onsets.size} 个峰 · A=${relT(wave.cursorA)} B=${relT(wave.cursorB)} · Δ=${Nominal.fmtTime(dt)}$extra"
     }
 
     private fun relT(sample: Int): String {

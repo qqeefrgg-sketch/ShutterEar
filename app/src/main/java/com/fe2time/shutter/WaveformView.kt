@@ -113,7 +113,7 @@ class WaveformView @JvmOverloads constructor(
         for (v in a.filtered) { val av = abs(v); if (av > m) m = av }
         maxAbs = m
         buildPyramid(a.filtered)
-        val pick = ShutterAnalyzer.pick(a.onsets, ShutterAnalyzer.PairMode.FIRST_TWO)
+        val pick = ShutterAnalyzer.pick(a.onsets, ShutterAnalyzer.PairMode.SECOND_THIRD)
         cursorA = pick?.first ?: (a.filtered.size / 3)
         cursorB = pick?.second ?: (a.filtered.size * 2 / 3)
         fitToOnsets()
@@ -145,6 +145,16 @@ class WaveformView @JvmOverloads constructor(
         val n = data?.size ?: return
         viewStart = 0.0
         spp = max(1.0, n.toDouble() / max(1, width))
+        invalidate()
+    }
+
+    /** 逐步缩放。factor > 1 放大, < 1 缩小。以视野中心为锚点 */
+    fun zoomBy(factor: Float) {
+        val n = data?.size ?: return
+        val anchor = viewStart + width / 2.0 * spp
+        spp = (spp / factor).coerceIn(1.0 / 64.0, max(1.0, n.toDouble() / max(1, width)))
+        viewStart = anchor - width / 2.0 * spp
+        clampView()
         invalidate()
     }
 
@@ -195,7 +205,7 @@ class WaveformView @JvmOverloads constructor(
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), pBg)
         val d = data
         if (d == null || width == 0) {
-            canvas.drawText("按「布防」后按快门，波形会显示在这里", width / 2f, height / 2f, pHint)
+            canvas.drawText("点「开始」后按快门，波形会显示在这里", width / 2f, height / 2f, pHint)
             canvas.drawText("双指缩放 · 单指拖动 · 拖 A/B 游标手动打点", width / 2f, height / 2f + 18f * dp, pHint)
             return
         }
@@ -278,8 +288,8 @@ class WaveformView @JvmOverloads constructor(
         val px = sampleToX(s)
         if (px < -40 || px > width + 40) return
         c.drawLine(px, 0f, px, plotBottom, p)
-        val w = 16f * dp
-        c.drawRect(px - w / 2, plotBottom - 16f * dp, px + w / 2, plotBottom, p)
+        val w = 24f * dp
+        c.drawRect(px - w / 2, plotBottom - 18f * dp, px + w / 2, plotBottom, p)
         val old = pTextHi.textAlign
         pTextHi.textAlign = Paint.Align.CENTER
         c.drawText(label, px, plotBottom - 4f * dp, pTextHi)
@@ -349,7 +359,7 @@ class WaveformView @JvmOverloads constructor(
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
-                val grab = 28f * dp
+                val grab = 40f * dp
                 val da = abs(ev.x - sampleToX(cursorA))
                 val db = abs(ev.x - sampleToX(cursorB))
                 dragging = when {
@@ -370,18 +380,52 @@ class WaveformView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 parent?.requestDisallowInterceptTouchEvent(false)
+                // 松手时自动吸一下: 手指的精度到不了样点级, 落在瞬态附近就算数
+                when (dragging) {
+                    1 -> cursorA = snapIfClose(cursorA)
+                    2 -> cursorB = snapIfClose(cursorB)
+                }
+                if (dragging != 0) { onCursorMoved?.invoke(cursorA, cursorB); invalidate() }
                 dragging = 0
             }
         }
         return true
     }
 
-    /** 把游标吸附到最近的瞬态 */
-    fun snapCursors() {
-        if (onsets.isEmpty()) return
-        cursorA = onsets.minByOrNull { abs(it - cursorA) } ?: cursorA
-        cursorB = onsets.minByOrNull { abs(it - cursorB) } ?: cursorB
+    private fun nearestOnset(s: Int): Int = onsets.minByOrNull { abs(it - s) } ?: s
+
+    /** 松手时的轻量吸附: 只有落点离瞬态足够近才吸 */
+    private fun snapIfClose(s: Int): Int {
+        if (onsets.isEmpty()) return s
+        val near = nearestOnset(s)
+        val maxDist = (36f * dp * spp).toInt()
+        return if (abs(near - s) <= maxDist) near else s
+    }
+
+    /**
+     * 把 A B 都吸附到最近的瞬态, 不设距离上限。
+     * 返回实际移动了几个游标, -1 表示压根没有检测到瞬态。
+     */
+    fun snapCursors(): Int {
+        if (onsets.isEmpty()) return -1
+        val oldA = cursorA
+        val oldB = cursorB
+        var na = nearestOnset(cursorA)
+        var nb = nearestOnset(cursorB)
+
+        // 两个游标吸到同一个瞬态上就没意义了(Δt=0), 把其中一个推到相邻的那个
+        if (na == nb && onsets.size >= 2) {
+            val i = onsets.indexOf(na)
+            if (abs(cursorA - na) <= abs(cursorB - nb)) {
+                nb = if (i + 1 < onsets.size) onsets[i + 1] else onsets[i - 1]
+            } else {
+                na = if (i - 1 >= 0) onsets[i - 1] else onsets[i + 1]
+            }
+        }
+        cursorA = na
+        cursorB = nb
         onCursorMoved?.invoke(cursorA, cursorB)
         invalidate()
+        return (if (na != oldA) 1 else 0) + (if (nb != oldB) 1 else 0)
     }
 }
