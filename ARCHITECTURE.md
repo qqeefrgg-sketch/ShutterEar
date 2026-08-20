@@ -21,18 +21,24 @@
 
 依赖刻意压到最少：没有 Compose、没有 Material3、没有协程库。全部信号处理是手写的纯 Kotlin，不引入 DSP 库——这样构建快，也没有版本漂移的风险。
 
-### 工具链位置（本机）
+### 工具链
 
+| 组件 | 版本 |
+|---|---|
+| JDK | 17（`JAVA_HOME` 指向它） |
+| Gradle | 8.7+（实测 8.11.1 可用） |
+| Android SDK | Platform 34 + Build-Tools 34.0.0 |
+
+项目**没有 gradle wrapper**，编译依赖本机装的 gradle。这是已知的工程缺口。
+
+`local.properties` 不进版本库，克隆后自己在项目根目录建一个指向本机 SDK，
+**用正斜杠** —— `.properties` 里反斜杠是转义符，`C:\Users\...` 的 `\U` 会被吃掉：
+
+```properties
+sdk.dir=C:/Users/你的用户名/AppData/Local/Android/Sdk
 ```
-C:\Program Files\Eclipse Adoptium\jdk-17.0.20.8-hotspot\   JAVA_HOME（JDK 17.0.20+8）
-C:\Users\chqs\AppData\Local\gradle-dist\gradle-8.11.1\     gradle 8.11.1，不在 PATH 上，得用绝对路径
-C:\Users\chqs\AppData\Local\Android\Sdk\                   ANDROID_HOME（Platform 34/35、Build-Tools 34.0.0/35.0.0）
-C:\Users\chqs\.gradle\                                     GRADLE_USER_HOME（默认位置，依赖缓存）
-```
 
-`local.properties` 里的 `sdk.dir` 已指向上面的 SDK，**用正斜杠** —— `.properties` 里反斜杠是转义符，`C:\Users\...` 的 `\U` 会被吃掉。
-
-`JAVA_HOME` 已写进用户环境变量；gradle 和 adb 都不在 PATH 上，调用得写给全路径。
+gradle 和 adb 不一定在 PATH 上，调用时可能得写全路径（adb 在 SDK 的 `platform-tools/` 下）。
 
 ---
 
@@ -361,18 +367,12 @@ gradle assembleDebug
 
 需要环境变量 `JAVA_HOME`（JDK 17）、`local.properties` 里的 `sdk.dir`。
 
-本机一次性构建命令：
-
-```bash
-cd C:\Users\chqs\Documents\shutter-ear && C:\Users\chqs\AppData\Local\gradle-dist\gradle-8.11.1\bin\gradle.bat assembleDebug
-```
-
 产物：`app/build/outputs/apk/debug/app-debug.apk`
 
 安装：
 
 ```bash
-C:\Users\chqs\AppData\Local\Android\Sdk\platform-tools\adb.exe install -r app\build\outputs\apk\debug\app-debug.apk
+adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
 ---
@@ -405,7 +405,7 @@ C:\Users\chqs\AppData\Local\Android\Sdk\platform-tools\adb.exe install -r app\bu
 ```bash
 # ① 只想看看旧版本长什么样（不影响当前工作）
 git checkout v1.0
-git checkout master          # 看完回来
+git checkout main            # 看完回来
 
 # ② 撤销还没提交的改动，回到上次提交的状态
 git checkout -- .

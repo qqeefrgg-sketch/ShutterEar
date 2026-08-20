@@ -106,7 +106,7 @@
 APK 在 `releases/`，直接传到手机点开安装（需允许「安装未知应用」）。或者用 adb：
 
 ```bash
-C:\Users\chqs\AppData\Local\Android\Sdk\platform-tools\adb.exe install -r releases\shutter-tester-v2.0.apk
+adb install -r releases\shutter-tester-v2.0.apk
 ```
 
 v2.0 和 v1.0 包名相同（`com.fe2time.shutter`），装 v2.0 会**覆盖升级** v1.0，测量记录保留。包名里的 `fe2time` 是早期项目名的遗留，为了保住覆盖升级刻意没改。
@@ -141,5 +141,5 @@ git checkout v1.0
 回到最新：
 
 ```bash
-git checkout master
+git checkout main
 ```
