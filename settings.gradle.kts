@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "FE2ShutterTester"
+rootProject.name = "ShutterEar"
 include(":app")

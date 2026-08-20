@@ -8,9 +8,10 @@
 
 | 项 | 值 |
 |---|---|
-| 应用名 | 机械快门速度测量 |
+| 项目名 | ShutterEar（仓库目录 `shutter-ear`、`rootProject.name`） |
+| 应用名 | 机械快门速度测量（界面显示、桌面图标） |
 | 版本 | versionName `2.0` / versionCode `2` |
-| 包名 / namespace | `com.fe2time.shutter`（v1.0 起未变，保证覆盖升级） |
+| 包名 / namespace | `com.fe2time.shutter`（v1.0 起未变，保证覆盖升级）。<br>**历史遗留，不要改** —— Android 用 applicationId 认应用身份，改了新版就变成并排安装的另一个 App，SharedPreferences `fe2_history` 里的测量记录随私有数据目录一起丢。 |
 | minSdk / target / compile | 26 / 34 / 34 |
 | 语言 | Kotlin 1.9.24（无 Compose，纯 View + XML） |
 | 构建 | AGP 8.4.2 + Gradle 8.7 + JDK 17 |
@@ -23,14 +24,15 @@
 ### 工具链位置（本机）
 
 ```
-C:\Users\GRP7-06\dev-tools\
-  jdk\jdk-17.0.20+8\           JAVA_HOME
-  gradle\gradle-8.7\
-  android-sdk\                 ANDROID_HOME
-  gradle-home\                 GRADLE_USER_HOME（依赖缓存）
+C:\Program Files\Eclipse Adoptium\jdk-17.0.20.8-hotspot\   JAVA_HOME（JDK 17.0.20+8）
+C:\Users\chqs\AppData\Local\gradle-dist\gradle-8.11.1\     gradle 8.11.1，不在 PATH 上，得用绝对路径
+C:\Users\chqs\AppData\Local\Android\Sdk\                   ANDROID_HOME（Platform 34/35、Build-Tools 34.0.0/35.0.0）
+C:\Users\chqs\.gradle\                                     GRADLE_USER_HOME（默认位置，依赖缓存）
 ```
 
-没有写入系统环境变量。构建脚本自己设这几个变量。
+`local.properties` 里的 `sdk.dir` 已指向上面的 SDK，**用正斜杠** —— `.properties` 里反斜杠是转义符，`C:\Users\...` 的 `\U` 会被吃掉。
+
+`JAVA_HOME` 已写进用户环境变量；gradle 和 adb 都不在 PATH 上，调用得写给全路径。
 
 ---
 
@@ -362,7 +364,7 @@ gradle assembleDebug
 本机一次性构建命令：
 
 ```bash
-cd C:\Users\GRP7-06\FE2time && C:\Users\GRP7-06\dev-tools\gradle\gradle-8.7\bin\gradle.bat assembleDebug
+cd C:\Users\chqs\Documents\shutter-ear && C:\Users\chqs\AppData\Local\gradle-dist\gradle-8.11.1\bin\gradle.bat assembleDebug
 ```
 
 产物：`app/build/outputs/apk/debug/app-debug.apk`
@@ -370,7 +372,7 @@ cd C:\Users\GRP7-06\FE2time && C:\Users\GRP7-06\dev-tools\gradle\gradle-8.7\bin\
 安装：
 
 ```bash
-C:\Users\GRP7-06\dev-tools\android-sdk\platform-tools\adb.exe install -r app\build\outputs\apk\debug\app-debug.apk
+C:\Users\chqs\AppData\Local\Android\Sdk\platform-tools\adb.exe install -r app\build\outputs\apk\debug\app-debug.apk
 ```
 
 ---

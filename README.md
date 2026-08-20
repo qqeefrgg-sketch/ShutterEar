@@ -2,6 +2,8 @@
 
 用手机麦克风测机械快门相机的实际曝光时间，和表盘标称值对比，给出以 EV(级) 为单位的偏差。
 
+项目代号 **ShutterEar** —— 用麦克风「听」快门帘幕的动静来定时。
+
 当前版本 **v2.0**。版本历史见文末。
 
 ---
@@ -104,10 +106,10 @@
 APK 在 `releases/`，直接传到手机点开安装（需允许「安装未知应用」）。或者用 adb：
 
 ```bash
-C:\Users\GRP7-06\dev-tools\android-sdk\platform-tools\adb.exe install -r releases\shutter-tester-v2.0.apk
+C:\Users\chqs\AppData\Local\Android\Sdk\platform-tools\adb.exe install -r releases\shutter-tester-v2.0.apk
 ```
 
-v2.0 和 v1.0 包名相同（`com.fe2time.shutter`），装 v2.0 会**覆盖升级** v1.0，测量记录保留。
+v2.0 和 v1.0 包名相同（`com.fe2time.shutter`），装 v2.0 会**覆盖升级** v1.0，测量记录保留。包名里的 `fe2time` 是早期项目名的遗留，为了保住覆盖升级刻意没改。
 
 ---
 
