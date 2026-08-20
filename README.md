@@ -143,3 +143,9 @@ git checkout v1.0
 ```bash
 git checkout main
 ```
+
+---
+
+## 许可证
+
+[MIT](LICENSE)。随便用、随便改、随便分发，保留版权声明即可。
